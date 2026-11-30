@@ -1,0 +1,101 @@
+table KPIs
+
+	/// Findings up to the cutoff date.
+	measure 'Total Findings' = COUNTROWS ( FactFindings ) + 0
+		formatString: #,##0
+
+	/// Findings that are not closed. Adding 0 shows zero instead of blank.
+	measure 'Pending Findings' = SUM ( FactFindings[is_pending] ) + 0
+		formatString: #,##0
+
+	/// Findings with a verified closure.
+	measure 'Closed Findings' = [Total Findings] - [Pending Findings]
+		formatString: #,##0
+
+	/// Pending findings with a due date before the cutoff date.
+	measure 'Overdue Findings' = SUM ( FactFindings[is_overdue] ) + 0
+		formatString: #,##0
+
+	/// Pending findings due from the cutoff date to 7 days later.
+	measure 'Due Soon Findings' = SUM ( FactFindings[is_due_soon] ) + 0
+		formatString: #,##0
+
+	/// Share of pending findings that are overdue. Blank means no data.
+	measure 'Overdue Rate' = DIVIDE ( [Overdue Findings], [Pending Findings] )
+		formatString: 0.0%
+
+	/// All findings, closed or pending, with a due date before the cutoff date.
+	measure 'Due Findings' = SUM ( FactFindings[is_due] ) + 0
+		formatString: #,##0
+
+	/// Closed on time / all due findings, including overdue pending findings.
+	measure 'On-Time Rate' =
+			DIVIDE (
+			    CALCULATE (
+			        SUM ( FactFindings[closed_on_time] ),
+			        KEEPFILTERS ( FactFindings[is_due] = 1 )
+			    ),
+			    [Due Findings]
+			)
+		formatString: 0.0%
+
+	/// Closed findings only. Show it with the age of pending findings.
+	measure 'Median Days to Close' = MEDIAN ( FactFindings[days_to_close] )
+		formatString: 0.0
+
+	/// Closed findings only. Show it with the age of pending findings.
+	measure 'Average Days to Close' = AVERAGE ( FactFindings[days_to_close] )
+		formatString: 0.0
+
+	/// Findings returned at least once during verification.
+	measure 'Returned Findings' = SUM ( FactFindings[was_returned] ) + 0
+		formatString: #,##0
+
+	/// Pending findings on the last Sunday shown. It never adds up several weeks.
+	measure 'Weekly Backlog' =
+			VAR LastSnapshot =
+			    CALCULATE ( MAX ( DimDate[date] ), KEEPFILTERS ( DimDate[is_snapshot] = 1 ) )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( LastSnapshot ),
+			        CALCULATE ( COUNTROWS ( FactBacklog ), DimDate[date] = LastSnapshot ) + 0
+			    )
+		formatString: #,##0
+
+	/// Uses the closing date instead of the audit date.
+	measure 'Findings Closed by Date' =
+			CALCULATE (
+			    COUNT ( FactFindings[closed_date] ),
+			    USERELATIONSHIP ( FactFindings[closed_date], DimDate[date] )
+			)
+		formatString: #,##0
+
+	/// Uses the due date instead of the audit date.
+	measure 'Findings Due by Date' =
+			CALCULATE (
+			    [Due Findings],
+			    USERELATIONSHIP ( FactFindings[due_date], DimDate[date] )
+			)
+		formatString: #,##0
+
+	/// Text that shows the cutoff date in the report.
+	measure 'Cutoff Label' = "Fecha de corte: " & FORMAT ( MAX ( KPIs[as_of] ), "yyyy-mm-dd" )
+
+	column as_of
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: as_of
+
+	partition KPIs = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\report_info.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Empty CSV cells become null (no data).
+				    Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Nulls, {{"as_of", type date}}, "en-US")
+				in
+				    Typed

@@ -1,0 +1,24 @@
+table DimCategory
+
+	column category_code
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: category_code
+
+	column category_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_name
+
+	partition DimCategory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_category.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Empty CSV cells become null (no data).
+				    Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Nulls, {{"category_code", type text}, {"category_name", type text}}, "en-US")
+				in
+				    Typed

@@ -153,7 +153,7 @@ def _add_summary(workbook, findings: pd.DataFrame, as_of: date) -> None:
     for row_number, (label, value, definition, name) in enumerate(rows, start=5):
         sheet.cell(row_number, 1, label)
         cell = sheet.cell(row_number, 2, "Sin datos" if value is None else value)
-        cell.number_format = "0.0%" if name.endswith("_rate") else "0.#" if "days" in name else "0"
+        cell.number_format = "0.0%" if name.endswith("_rate") else "0.0" if "days" in name else "0"
         cell.alignment = Alignment(horizontal="right")
         sheet.cell(row_number, 3, definition).alignment = Alignment(wrap_text=True)
     for letter, width in (("A", 34), ("B", 14), ("C", 75)):

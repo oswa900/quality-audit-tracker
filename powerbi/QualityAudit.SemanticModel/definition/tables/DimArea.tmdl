@@ -1,0 +1,24 @@
+table DimArea
+
+	column area_code
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: area_code
+
+	column area_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: area_name
+
+	partition DimArea = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_area.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Empty CSV cells become null (no data).
+				    Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Nulls, {{"area_code", type text}, {"area_name", type text}}, "en-US")
+				in
+				    Typed

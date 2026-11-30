@@ -1,0 +1,2 @@
+/// Folder with the CSV files. Change it in Power BI: Transform data > Edit parameters.
+expression DataFolder = "C:\path\to\quality-audit-tracker\data\output\powerbi" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]

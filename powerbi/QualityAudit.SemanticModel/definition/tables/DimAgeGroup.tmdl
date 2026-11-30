@@ -1,0 +1,27 @@
+table DimAgeGroup
+
+	column age_group
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: age_group
+		sortByColumn: age_order
+
+	column age_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: age_order
+
+	partition DimAgeGroup = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_age_group.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Empty CSV cells become null (no data).
+				    Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Nulls, {{"age_group", type text}, {"age_order", Int64.Type}}, "en-US")
+				in
+				    Typed

@@ -1,0 +1,16 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table KPIs
+ref table DimDate
+ref table DimArea
+ref table DimCategory
+ref table DimOwner
+ref table DimPriority
+ref table DimAgeGroup
+ref table FactFindings
+ref table FactBacklog

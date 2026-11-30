@@ -1,0 +1,151 @@
+table FactFindings
+
+	column finding_code
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: finding_code
+
+	column audit_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: audit_code
+
+	column audit_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: audit_type
+
+	column audit_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: audit_date
+
+	column due_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: due_date
+
+	column closed_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: closed_date
+
+	column area_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: area_code
+
+	column category_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: category_code
+
+	column priority
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: priority
+
+	column owner_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: owner_code
+
+	column description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: description
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column situation
+		dataType: string
+		summarizeBy: none
+		sourceColumn: situation
+
+	column age_group
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: age_group
+
+	column days_open
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: days_open
+
+	column days_overdue
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: days_overdue
+
+	column days_to_close
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: days_to_close
+
+	column is_pending
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: is_pending
+
+	column is_due
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: is_due
+
+	column is_overdue
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: is_overdue
+
+	column is_due_soon
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: is_due_soon
+
+	column closed_on_time
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: closed_on_time
+
+	column was_returned
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: was_returned
+
+	partition FactFindings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_findings.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Empty CSV cells become null (no data).
+				    Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Nulls, {{"finding_code", type text}, {"audit_code", type text}, {"audit_type", type text}, {"audit_date", type date}, {"due_date", type date}, {"closed_date", type date}, {"area_code", type text}, {"category_code", type text}, {"priority", type text}, {"owner_code", type text}, {"description", type text}, {"status", type text}, {"situation", type text}, {"age_group", type text}, {"days_open", Int64.Type}, {"days_overdue", Int64.Type}, {"days_to_close", Int64.Type}, {"is_pending", Int64.Type}, {"is_due", Int64.Type}, {"is_overdue", Int64.Type}, {"is_due_soon", Int64.Type}, {"closed_on_time", Int64.Type}, {"was_returned", Int64.Type}}, "en-US")
+				in
+				    Typed

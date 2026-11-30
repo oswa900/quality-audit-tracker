@@ -176,6 +176,8 @@ def test_excel_report_matches_the_kpis(demo_conn, tmp_path):
     workbook = load_workbook(path)
     values = {row[0]: row[1] for row in workbook["Resumen"].iter_rows(values_only=True)}
     assert values["Cumplimiento a tiempo"] == pytest.approx(kpis["on_time_rate"])
+    formats = {row[0].value: row[1].number_format for row in workbook["Resumen"].iter_rows()}
+    assert formats["Mediana de días para cerrar"] == "0.0"  # "0.#" shows 13 as "13."
     for sheet, name in (("Vencidos", "overdue"), ("ProximosAVencer", "due_soon"),
                         ("Pendientes", "pending"), ("Cerrados", "closed")):
         assert workbook[sheet].max_row - 1 == kpis[name]

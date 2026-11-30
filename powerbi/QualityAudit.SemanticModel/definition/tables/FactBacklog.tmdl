@@ -1,0 +1,50 @@
+table FactBacklog
+
+	column week_end
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: week_end
+
+	column finding_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: finding_code
+
+	column area_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: area_code
+
+	column category_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: category_code
+
+	column priority
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: priority
+
+	column owner_code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: owner_code
+
+	partition FactBacklog = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_backlog.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // Empty CSV cells become null (no data).
+				    Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Typed = Table.TransformColumnTypes(Nulls, {{"week_end", type date}, {"finding_code", type text}, {"area_code", type text}, {"category_code", type text}, {"priority", type text}, {"owner_code", type text}}, "en-US")
+				in
+				    Typed

@@ -1,0 +1,53 @@
+relationship FactFindings_area_code
+	fromColumn: FactFindings.area_code
+	toColumn: DimArea.area_code
+
+relationship FactFindings_category_code
+	fromColumn: FactFindings.category_code
+	toColumn: DimCategory.category_code
+
+relationship FactFindings_owner_code
+	fromColumn: FactFindings.owner_code
+	toColumn: DimOwner.owner_code
+
+relationship FactFindings_priority
+	fromColumn: FactFindings.priority
+	toColumn: DimPriority.priority
+
+relationship FactBacklog_area_code
+	fromColumn: FactBacklog.area_code
+	toColumn: DimArea.area_code
+
+relationship FactBacklog_category_code
+	fromColumn: FactBacklog.category_code
+	toColumn: DimCategory.category_code
+
+relationship FactBacklog_owner_code
+	fromColumn: FactBacklog.owner_code
+	toColumn: DimOwner.owner_code
+
+relationship FactBacklog_priority
+	fromColumn: FactBacklog.priority
+	toColumn: DimPriority.priority
+
+relationship FactFindings_age_group
+	fromColumn: FactFindings.age_group
+	toColumn: DimAgeGroup.age_group
+
+relationship FactFindings_audit_date
+	fromColumn: FactFindings.audit_date
+	toColumn: DimDate.date
+
+relationship FactFindings_due_date
+	isActive: false
+	fromColumn: FactFindings.due_date
+	toColumn: DimDate.date
+
+relationship FactFindings_closed_date
+	isActive: false
+	fromColumn: FactFindings.closed_date
+	toColumn: DimDate.date
+
+relationship FactBacklog_week_end
+	fromColumn: FactBacklog.week_end
+	toColumn: DimDate.date
