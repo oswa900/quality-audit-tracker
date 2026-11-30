@@ -11,7 +11,7 @@ from contextlib import closing
 from datetime import date
 from pathlib import Path
 
-from audit_tracker import database, metrics, reporting
+from audit_tracker import database, drafts, metrics, reporting
 from audit_tracker.config import DATABASE_PATH, OUTPUT_DIR, REFERENCE_DIR
 from audit_tracker.excel_io import (
     FileError, create_capture_file, load_catalogs, read_capture_file,
@@ -99,6 +99,15 @@ def run_report(args) -> int:
     return 0
 
 
+def run_drafts(args) -> int:
+    catalogs = load_catalogs(args.reference_dir)
+    findings = _load_findings(args)
+    folder, index = drafts.create_drafts(args.output_dir, findings, catalogs, args.as_of)
+    print(f"{len(index)} drafts created: {folder}")
+    print("No email was sent. Review drafts_index.csv and each draft before sending it.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="audit_tracker", description="Track quality audit findings (academic prototype)."
@@ -131,6 +140,10 @@ def build_parser() -> argparse.ArgumentParser:
     report = commands.add_parser("report", parents=[folders, data],
                                  help="create the Excel report and Power BI files")
     report.set_defaults(function=run_report)
+
+    drafts_command = commands.add_parser("drafts", parents=[folders, data],
+                                         help="create email drafts (nothing is sent)")
+    drafts_command.set_defaults(function=run_drafts)
     return parser
 
 
