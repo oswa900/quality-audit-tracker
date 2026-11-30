@@ -11,7 +11,7 @@ from contextlib import closing
 from datetime import date
 from pathlib import Path
 
-from audit_tracker import database, reporting
+from audit_tracker import database, metrics, reporting
 from audit_tracker.config import DATABASE_PATH, OUTPUT_DIR, REFERENCE_DIR
 from audit_tracker.excel_io import (
     FileError, create_capture_file, load_catalogs, read_capture_file,
@@ -60,6 +60,45 @@ def run_import(args) -> int:
     return 2 if rejected else 0
 
 
+def _load_findings(args):
+    """Read the findings. Do not create an empty database by mistake."""
+    if not args.db.exists():
+        raise FileError(f"The database does not exist: {args.db}. Import a file first.")
+    with closing(database.connect(args.db)) as conn:
+        return metrics.load_findings(conn, args.as_of)
+
+
+def run_list(args) -> int:
+    findings = _load_findings(args)
+    filters = {
+        "pending": findings["is_pending"],
+        "closed": ~findings["is_pending"],
+        "overdue": findings["is_overdue"],
+    }
+    selected = findings[filters[args.status]].sort_values(["due_date", "finding_code"])
+    print(f"{len(selected)} findings ({args.status}) on {args.as_of}")
+    for row in selected.itertuples(index=False):
+        print(f"{row.finding_code:<10} {row.due_date:%Y-%m-%d}  {row.status:<21}"
+              f"{row.priority:<7} {row.owner_name:<14} {row.description}")
+    return 0
+
+
+def run_report(args) -> int:
+    catalogs = load_catalogs(args.reference_dir)
+    findings = _load_findings(args)
+    report = args.output_dir / "audit_report.xlsx"
+    reporting.export_audit_report(report, findings, args.as_of)
+    tables = reporting.build_star_tables(findings, catalogs, args.as_of)
+    reporting.export_star_csv(args.output_dir / "powerbi", tables)
+    reporting.export_expected_kpis(
+        args.output_dir / "expected_kpis.json", findings, args.as_of
+    )
+    kpis = metrics.calculate_kpis(findings)
+    print(f"Cutoff date: {args.as_of} | pending={kpis['pending']} | overdue={kpis['overdue']}")
+    print(f"Report: {report}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="audit_tracker", description="Track quality audit findings (academic prototype)."
@@ -83,6 +122,15 @@ def build_parser() -> argparse.ArgumentParser:
                                          help="check and import a capture file")
     import_command.add_argument("file", type=Path)
     import_command.set_defaults(function=run_import)
+
+    list_command = commands.add_parser("list", parents=[data], help="show findings")
+    list_command.add_argument("--status", choices=["pending", "closed", "overdue"],
+                              default="pending")
+    list_command.set_defaults(function=run_list)
+
+    report = commands.add_parser("report", parents=[folders, data],
+                                 help="create the Excel report and Power BI files")
+    report.set_defaults(function=run_report)
     return parser
 
 
