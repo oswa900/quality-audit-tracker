@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local database and files the program can create again
+*.db
+*.db-journal
+data/output/*
+!data/output/.gitkeep
+
+# Temporary files created while an Excel workbook is open
+~$*
+
+# Power BI: local settings (may contain personal paths) and cached data
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Private interview notes
+INTERVIEW_PREPARATION.md

@@ -1,0 +1,3 @@
+# Everything in requirements.txt, plus the testing tool
+-r requirements.txt
+pytest==9.2.0
