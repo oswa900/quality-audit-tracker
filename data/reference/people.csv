@@ -1,0 +1,11 @@
+person_code,person_name,email,role
+P01,Ana Demo,ana.demo@example.com,owner
+P02,Luis Demo,luis.demo@example.com,owner
+P03,Marta Demo,marta.demo@example.com,owner
+P04,Jorge Demo,jorge.demo@example.com,owner
+P05,Sofia Demo,sofia.demo@example.com,owner
+P06,Raul Demo,raul.demo@example.com,owner
+P07,Elena Demo,elena.demo@example.com,owner
+P08,Pablo Demo,pablo.demo@example.com,owner
+P09,Carla Demo,carla.demo@example.com,quality
+P10,Diego Demo,diego.demo@example.com,quality
