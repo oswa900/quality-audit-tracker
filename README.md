@@ -1,5 +1,7 @@
 # Quality Audit Tracker
 
+[![CI](https://github.com/oswa900/quality-audit-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/oswa900/quality-audit-tracker/actions/workflows/ci.yml)
+
 A tool that follows quality audit findings from registration to verified closure.
 It imports data from Excel, checks it with Python, keeps the status history in
 SQLite, and creates Excel reports, Power BI data, and email drafts.
